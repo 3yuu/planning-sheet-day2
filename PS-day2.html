@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 | 習慣化トラッカー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+JP:wght@300;400&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FDF6F8;
+    --white: #FFFFFF;
+    --pink: #E8829A;
+    --pink-light: #F0A3B5;
+    --pink-pale: #FAE0E7;
+    --pink-soft: #FDF0F3;
+    --pink-border: rgba(232,130,154,0.3);
+    --pink-border2: rgba(232,130,154,0.15);
+    --rose: #C45F7A;
+    --charcoal: #2E2426;
+    --dark: #1E1618;
+    --mid: #8A7278;
+    --light: #D4BFC4;
+    --border: #EDD8DE;
+    --section-bg: #FFFBFC;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--dark);
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 56px 44px 88px;
+  }
+
+  /* ══ HEADER ══ */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--pink);
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.05s;
+  }
+
+  .day-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px;
+    letter-spacing: 5px;
+    color: var(--pink);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .title-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    color: var(--charcoal);
+    line-height: 1.7;
+  }
+
+  .title-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--mid);
+    letter-spacing: 2px;
+    margin-top: 8px;
+  }
+
+  .big-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 84px;
+    font-weight: 300;
+    color: var(--pink-pale);
+    line-height: 1;
+    letter-spacing: -3px;
+    text-align: right;
+  }
+
+  .big-num-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--pink);
+    text-transform: uppercase;
+    display: block;
+    text-align: right;
+    margin-top: -6px;
+  }
+
+  /* ══ INTRO ══ */
+  .intro {
+    margin-bottom: 44px;
+    padding: 22px 26px;
+    border-left: 2px solid var(--pink);
+    background: var(--white);
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.2s;
+  }
+
+  .intro p {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    line-height: 2.3;
+    color: var(--mid);
+    letter-spacing: 0.5px;
+  }
+
+  /* ══ SECTION CARD ══ */
+  .section-card {
+    margin-bottom: 32px;
+    background: var(--section-bg);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--pink);
+    padding: 28px 32px 32px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .section-card:nth-child(1) { animation-delay: 0.3s; }
+  .section-card:nth-child(2) { animation-delay: 0.4s; }
+  .section-card:nth-child(3) { animation-delay: 0.5s; }
+  .section-card:nth-child(4) { animation-delay: 0.6s; }
+  .section-card:nth-child(5) { animation-delay: 0.7s; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .s-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--pink);
+    font-style: italic;
+  }
+
+  .s-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    color: var(--charcoal);
+  }
+
+  .s-hint {
+    font-size: 12px;
+    color: var(--mid);
+    letter-spacing: 0.5px;
+    margin-bottom: 22px;
+    font-style: italic;
+    line-height: 1.8;
+  }
+
+  /* ══ HABIT DESIGN ══ */
+  .habit-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .habit-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 160px;
+    gap: 12px;
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+
+  .habit-row:focus-within {
+    border-color: var(--pink-border);
+  }
+
+  .habit-idx {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    color: var(--pink-pale);
+    font-weight: 300;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .habit-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .habit-name-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 4px 0 6px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .habit-name-input:focus { border-bottom-color: var(--pink); }
+  .habit-name-input::placeholder { color: var(--light); font-style: italic; font-size: 13px; }
+
+  .habit-time-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 11px;
+    color: var(--mid);
+    outline: none;
+    letter-spacing: 0.5px;
+  }
+
+  .habit-time-input::placeholder { color: var(--light); font-size: 11px; }
+
+  .habit-category {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .cat-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 10px;
+    color: var(--mid);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+    border-radius: 20px;
+  }
+
+  .cat-btn:hover { border-color: var(--pink); color: var(--pink); }
+  .cat-btn.active { background: var(--pink); border-color: var(--pink); color: white; }
+
+  /* ══ 30-DAY TRACKER ══ */
+  .tracker-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tracker-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+  }
+
+  .tracker-table th {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--mid);
+    padding: 6px 2px;
+    text-align: center;
+    font-weight: 300;
+  }
+
+  .tracker-table td {
+    padding: 3px 2px;
+    text-align: center;
+  }
+
+  .habit-label-cell {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 11px;
+    color: var(--charcoal);
+    letter-spacing: 0.5px;
+    text-align: left !important;
+    padding-right: 12px !important;
+    white-space: nowrap;
+    min-width: 80px;
+  }
+
+  .check-cell {
+    width: 22px;
+  }
+
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    font-size: 11px;
+    color: transparent;
+  }
+
+  .check-box:hover { border-color: var(--pink-light); background: var(--pink-soft); }
+  .check-box.checked { background: var(--pink); border-color: var(--pink); color: white; }
+
+  .week-sep {
+    border-left: 2px solid var(--pink-pale) !important;
+  }
+
+  /* ══ STREAK STATS ══ */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .stat-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 20px 16px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .stat-box:hover { border-color: var(--pink-border); }
+
+  .stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--pink);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-unit {
+    font-size: 12px;
+    color: var(--mid);
+    letter-spacing: 1px;
+  }
+
+  /* ══ WEEKLY REVIEW ══ */
+  .week-review {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .review-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+
+  .review-label {
+    font-size: 11px;
+    color: var(--pink);
+    letter-spacing: 2px;
+    font-family: 'Cormorant Garamond', serif;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 0 8px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--dark);
+    outline: none;
+    resize: none;
+    line-height: 1.9;
+    letter-spacing: 0.3px;
+    transition: border-color 0.2s;
+    min-height: 64px;
+  }
+
+  textarea:focus { border-bottom-color: var(--pink); }
+  textarea::placeholder { color: var(--light); font-style: italic; font-size: 12px; }
+
+  /* ══ HABIT TIPS ══ */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .tip-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--pink-light);
+    padding: 16px 14px;
+  }
+
+  .tip-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .tip-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--charcoal);
+    margin-bottom: 6px;
+  }
+
+  .tip-body {
+    font-size: 12px;
+    color: var(--mid);
+    line-height: 1.9;
+    letter-spacing: 0.3px;
+  }
+
+  /* ══ COMMITMENT ══ */
+  .commitment-card {
+    margin-top: 44px;
+    background: var(--white);
+    border: 1px solid var(--pink-border);
+    border-top: 2px solid var(--pink);
+    padding: 36px 36px 32px;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.9s;
+  }
+
+  .commitment-card::after {
+    content: '';
+    position: absolute;
+    top: 8px; left: 8px; right: -8px; bottom: -8px;
+    border: 1px solid var(--pink-pale);
+    pointer-events: none;
+  }
+
+  .commit-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px;
+    letter-spacing: 5px;
+    color: var(--pink);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .commit-ta {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--pink-border);
+    padding: 8px 0 10px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    letter-spacing: 0.5px;
+    line-height: 2.2;
+    outline: none;
+    resize: none;
+    min-height: 72px;
+  }
+
+  .commit-ta::placeholder { color: var(--light); font-style: italic; font-size: 13px; }
+
+  .commit-bottom {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 28px;
+    margin-top: 24px;
+  }
+
+  .sign-block { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+
+  .sign-lbl {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--pink);
+    text-transform: uppercase;
+  }
+
+  .sign-line {
+    width: 160px;
+    border-bottom: 1px solid var(--pink-border);
+    height: 20px;
+  }
+
+  .sign-date {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: var(--mid);
+    letter-spacing: 2px;
+  }
+
+  /* ══ FOOTER ══ */
+  .footer {
+    margin-top: 52px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 1.0s;
+  }
+
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--pink);
+    font-style: italic;
+  }
+
+  .footer-page {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px;
+    color: var(--light);
+    letter-spacing: 3px;
+  }
+
+  .ornament {
+    text-align: center;
+    color: var(--pink-pale);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    letter-spacing: 10px;
+    margin: 36px 0 28px;
+  }
+
+  /* ══ ANIMATIONS ══ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 620px) {
+    .page { padding: 36px 20px 64px; }
+    .big-num { font-size: 60px; }
+    .title-jp { font-size: 19px; }
+    .section-card { padding: 22px 18px 26px; }
+    .habit-row { grid-template-columns: 28px 1fr; }
+    .habit-category { display: none; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .tips-grid { grid-template-columns: 1fr; }
+    .week-review { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    * { animation: none !important; opacity: 1 !important; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="day-label">Planning Sheet — Day Two</div>
+      <div class="title-jp">習慣化トラッカー</div>
+      <div class="title-en">Habit Formation Tracker</div>
+    </div>
+    <div>
+      <div class="big-num">02</div>
+      <span class="big-num-sub">Day Two</span>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro">
+    <p>行動は「続けること」で初めて力になります。<br>今日から取り組む習慣を決めて、30日間のチェックで定着させましょう。</p>
+  </div>
+
+  <!-- SECTION 01 : 習慣を設計する -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="s-num">01.</span>
+      <span class="s-title">習慣を設計する</span>
+    </div>
+    <p class="s-hint">取り組みたい習慣を最大5つ設定しましょう。いつ・どこで・何をするか具体的に。</p>
+
+    <div class="habit-setup" id="habitSetup">
+      <!-- JS で生成 -->
+    </div>
+  </div>
+
+  <!-- SECTION 02 : 30日チェックトラッカー -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="s-num">02.</span>
+      <span class="s-title">30日チェックトラッカー</span>
+    </div>
+    <p class="s-hint">毎日できたらチェック！続けるほど達成感が積み上がります。</p>
+
+    <div class="tracker-wrap">
+      <table class="tracker-table" id="trackerTable">
+        <!-- JS で生成 -->
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 03 : 達成状況 -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="s-num">03.</span>
+      <span class="s-title">達成状況</span>
+    </div>
+    <p class="s-hint">チェックボックスを押すと自動で集計されます。</p>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="totalChecked">0</div>
+        <div class="stat-unit">総チェック数</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="streakDays">0</div>
+        <div class="stat-unit">最長連続日数</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="achieveRate">0%</div>
+        <div class="stat-unit">達成率</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 04 : 週次レビュー -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="s-num">04.</span>
+      <span class="s-title">週次レビュー</span>
+    </div>
+    <p class="s-hint">週に1回、振り返りを書くことで習慣の精度が上がります。</p>
+
+    <div class="week-review">
+      <div class="review-box">
+        <div class="review-label">✦ Week 1</div>
+        <textarea placeholder="うまくいったこと、難しかったこと…"></textarea>
+      </div>
+      <div class="review-box">
+        <div class="review-label">✦ Week 2</div>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="review-box">
+        <div class="review-label">✦ Week 3</div>
+        <textarea placeholder=""></textarea>
+      </div>
+      <div class="review-box">
+        <div class="review-label">✦ Week 4</div>
+        <textarea placeholder="30日を振り返って…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 05 : 習慣化のヒント -->
+  <div class="section-card">
+    <div class="section-head">
+      <span class="s-num">✦</span>
+      <span class="s-title">習慣化のヒント</span>
+    </div>
+    <p class="s-hint">科学的に証明された習慣を続けるコツ。</p>
+
+    <div class="tips-grid">
+      <div class="tip-card">
+        <span class="tip-icon">🔗</span>
+        <div class="tip-title">習慣スタッキング</div>
+        <div class="tip-body">既存の習慣の直後に新しい習慣をくっつける。「〇〇の後に△△する」と決める。</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">📏</span>
+        <div class="tip-title">2分ルール</div>
+        <div class="tip-body">まず2分だけやってみる。始めることが一番難しい。始めれば続く。</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">🌱</span>
+        <div class="tip-title">環境デザイン</div>
+        <div class="tip-body">やりたい行動を「見える場所」に置く。意志力に頼らず環境で動く仕組みを作る。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ornament">— ✦ —</div>
+
+  <!-- COMMITMENT -->
+  <div class="commitment-card">
+    <div class="commit-label">My Commitment</div>
+    <textarea class="commit-ta" placeholder="30日後の自分へ。この習慣を続けることで、どんな自分になりたいですか？"></textarea>
+    <div class="commit-bottom">
+      <div class="sign-block">
+        <span class="sign-lbl">Signature</span>
+        <div class="sign-line"></div>
+      </div>
+      <div class="sign-block">
+        <span class="sign-lbl">Date</span>
+        <div class="sign-date" id="todayDate"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span class="footer-brand">@miyuu_psf</span>
+    <span class="footer-page">Day 02 / 03</span>
+  </div>
+
+</div>
+
+<script>
+  /* ── Date ── */
+  const d = new Date();
+  document.getElementById('todayDate').textContent =
+    `${d.getFullYear()} . ${String(d.getMonth()+1).padStart(2,'0')} . ${String(d.getDate()).padStart(2,'0')}`;
+
+  /* ── Habit names storage ── */
+  const habitNames = ['', '', '', '', ''];
+  const categories = ['朝', '昼', '夜', '運動', '学習', 'その他'];
+
+  /* ── Build habit setup rows ── */
+  const setupEl = document.getElementById('habitSetup');
+  const placeholders = [
+    '例：朝6時に10分ストレッチをする',
+    '例：毎朝読書を15分する',
+    '例：夜SNSを見る前に日記を書く',
+    '例：寝る前に翌日のタスクを3つ書く',
+    '例：週3回30分ウォーキングする',
+  ];
+
+  for (let i = 0; i < 5; i++) {
+    const row = document.createElement('div');
+    row.className = 'habit-row';
+    row.innerHTML = `
+      <div class="habit-idx">${i + 1}</div>
+      <div class="habit-inputs">
+        <input class="habit-name-input" type="text" placeholder="${placeholders[i]}" data-idx="${i}">
+        <input class="habit-time-input" type="text" placeholder="タイミング（例：朝起きてすぐ）">
+      </div>
+      <div class="habit-category">
+        ${categories.map(c => `<button class="cat-btn" onclick="toggleCat(this)">${c}</button>`).join('')}
+      </div>
+    `;
+    setupEl.appendChild(row);
+
+    row.querySelector('.habit-name-input').addEventListener('input', (e) => {
+      habitNames[i] = e.target.value;
+      updateTracker();
+    });
+  }
+
+  function toggleCat(btn) {
+    btn.closest('.habit-category').querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  /* ── Build tracker table ── */
+  const checks = {}; // key: `h${habit}-d${day}`
+
+  function updateTracker() {
+    const table = document.getElementById('trackerTable');
+    table.innerHTML = '';
+
+    // Header row
+    const thead = document.createElement('thead');
+    const hrow = document.createElement('tr');
+    hrow.innerHTML = `<th class="habit-label-cell">習慣</th>`;
+    for (let d = 1; d <= 30; d++) {
+      const cls = d % 7 === 1 && d > 1 ? 'week-sep' : '';
+      hrow.innerHTML += `<th class="${cls}" style="font-size:9px;">${d}</th>`;
+    }
+    thead.appendChild(hrow);
+    table.appendChild(thead);
+
+    // Body rows
+    const tbody = document.createElement('tbody');
+    for (let h = 0; h < 5; h++) {
+      const label = habitNames[h] || `習慣 ${h + 1}`;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="habit-label-cell">${label.length > 10 ? label.substring(0,10)+'…' : label}</td>`;
+      for (let day = 1; day <= 30; day++) {
+        const key = `h${h}-d${day}`;
+        const cls = day % 7 === 1 && day > 1 ? 'week-sep' : '';
+        const checked = checks[key] ? 'checked' : '';
+        tr.innerHTML += `<td class="check-cell ${cls}">
+          <div class="check-box ${checked}" onclick="toggleCheck('${key}', this)">✓</div>
+        </td>`;
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+
+    updateStats();
+  }
+
+  function toggleCheck(key, el) {
+    checks[key] = !checks[key];
+    el.classList.toggle('checked', checks[key]);
+    updateStats();
+  }
+
+  function updateStats() {
+    const total = Object.values(checks).filter(Boolean).length;
+    document.getElementById('totalChecked').textContent = total;
+
+    // Streak (longest consecutive days across all habits combined)
+    let maxStreak = 0, cur = 0;
+    for (let day = 1; day <= 30; day++) {
+      const anyChecked = Array.from({length:5}, (_,h) => checks[`h${h}-d${day}`]).some(Boolean);
+      if (anyChecked) { cur++; maxStreak = Math.max(maxStreak, cur); }
+      else { cur = 0; }
+    }
+    document.getElementById('streakDays').textContent = maxStreak;
+
+    const rate = Math.round(total / 150 * 100);
+    document.getElementById('achieveRate').textContent = rate + '%';
+  }
+
+  // Init
+  updateTracker();
+</script>
+</body>
+</html>
